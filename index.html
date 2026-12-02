@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tra cứu văn bản nước ngoài | Hỗ trợ chứng thực</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#0b625c">
 <meta name="description" content="Hệ thống tra cứu và đối chiếu giấy tờ nước ngoài phục vụ công tác chứng thực tại cấp xã.">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -25,6 +26,8 @@ button { cursor:pointer; }
   background:var(--teal); color:#fff; text-align:center;
   padding:10px 8px 11px; border-radius:0 0 5px 5px;
 }
+.brand-row { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px; }
+.brand-logo { width:38px; height:38px; border-radius:9px; background:#fff; }
 .admin-toolbar { display:flex; justify-content:center; gap:8px; margin-top:10px; }
 .admin-toolbar .btn { padding:6px 12px; font-size:11px; }
 [hidden] { display:none !important; }
@@ -140,7 +143,10 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
 
 
 <header class="header">
-  <h1>TRA CỨU VĂN BẢN NƯỚC NGOÀI</h1>
+  <div class="brand-row">
+    <img class="brand-logo" src="/brandmark.svg" alt="Logo hệ thống">
+    <h1>TRA CỨU VĂN BẢN NƯỚC NGOÀI</h1>
+  </div>
   <h2>PHỤC VỤ CÔNG TÁC CHỨNG THỰC TẠI CẤP XÃ</h2>
   <p>HỆ THỐNG NHẬN DIỆN VÀ ĐỐI CHIẾU GIẤY TỜ</p>
   <div class="admin-toolbar">
