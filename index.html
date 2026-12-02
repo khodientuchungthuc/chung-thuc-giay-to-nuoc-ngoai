@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tra cứu văn bản nước ngoài | Hỗ trợ chứng thực</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="theme-color" content="#0b625c">
-<meta name="description" content="Hệ thống tra cứu và đối chiếu giấy tờ nước ngoài phục vụ công tác chứng thực tại cấp xã.">
+<title>Tra cứu văn bản nước ngoài</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
@@ -26,15 +23,6 @@ button { cursor:pointer; }
   background:var(--teal); color:#fff; text-align:center;
   padding:10px 8px 11px; border-radius:0 0 5px 5px;
 }
-.brand-row { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px; }
-.brand-logo { width:38px; height:38px; border-radius:9px; background:#fff; }
-.admin-toolbar { display:flex; justify-content:center; gap:8px; margin-top:10px; }
-.admin-toolbar .btn { padding:6px 12px; font-size:11px; }
-[hidden] { display:none !important; }
-.auth-backdrop { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:18px; background:#0008; }
-.auth-card { width:min(100%,390px); padding:22px; background:#fff; border-radius:14px; box-shadow:0 12px 40px #0003; }
-.auth-card h2 { margin:0 0 12px; color:var(--teal-dark); font-size:18px; }
-.auth-card .btn { width:100%; margin-top:10px; }
 .header h1 { margin:0 0 12px; font-size:18px; line-height:1.25; font-weight:700; }
 .header h2 { margin:0 0 9px; font-size:14px; line-height:1.3; font-weight:700; }
 .header p { margin:0; font-size:11px; line-height:1.3; opacity:.92; }
@@ -143,15 +131,9 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
 
 
 <header class="header">
-  <div class="brand-row">
-    <img class="brand-logo" src="/brandmark.svg" alt="Logo hệ thống">
-    <h1>TRA CỨU VĂN BẢN NƯỚC NGOÀI</h1>
-  </div>
+  <h1>TRA CỨU VĂN BẢN NƯỚC NGOÀI</h1>
   <h2>PHỤC VỤ CÔNG TÁC CHỨNG THỰC TẠI CẤP XÃ</h2>
   <p>HỆ THỐNG NHẬN DIỆN VÀ ĐỐI CHIẾU GIẤY TỜ</p>
-  <div class="admin-toolbar">
-    <button class="btn btn-light" id="adminLogoutBtn" type="button" onclick="adminLogout()" hidden>Đăng xuất Admin</button>
-  </div>
 </header>
 
 
@@ -173,7 +155,7 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
   <button onclick="showTab('recognition',this)">
     Nhận diện giấy tờ
   </button>
-<button id="adminNavBtn" type="button" onclick="showTab('management',this)">
+<button onclick="showTab('management',this)">
     Quản lý dữ liệu
   </button>
 
@@ -447,9 +429,9 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
           🔍 Nhận diện nội dung
         </button>
 
-        <button class="btn btn-light" id="saveDriveBtn" hidden
+        <button class="btn btn-light"
           onclick="saveUploadedFile()">
-          Lưu file vào Google Drive (Admin)
+          Lưu file vào Google Drive
         </button>
 
       </div>
@@ -718,19 +700,7 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
         <tbody id="legalResults"></tbody>
       </table>
     </div>
-    <div id="legalAdminEditor" hidden style="margin-top:18px">
-      <h3>CẬP NHẬT CĂN CỨ PHÁP LÝ</h3>
-      <input type="hidden" id="legalEditId">
-      <div class="form-grid">
-        <div class="field"><label>TÊN VĂN BẢN *</label><input id="legalName"></div>
-        <div class="field"><label>SỐ, KÝ HIỆU</label><input id="legalNumber"></div>
-        <div class="field full"><label>ĐIỀU KHOẢN / NỘI DUNG LIÊN QUAN</label><textarea id="legalClause"></textarea></div>
-        <div class="field"><label>NGÀY HIỆU LỰC</label><input id="legalDate" placeholder="dd/MM/yyyy"></div>
-        <div class="field"><label>ĐƯỜNG DẪN NGUỒN</label><input id="legalUrl" placeholder="https://..."></div>
-        <div class="field full"><label>GHI CHÚ</label><textarea id="legalNote"></textarea></div>
-      </div>
-      <div class="btn-group"><button class="btn btn-green" onclick="saveLegal()">LƯU CĂN CỨ</button><button class="btn btn-light" onclick="resetLegalForm()">NHẬP MỚI</button></div>
-    </div>
+
   </div>
 
 </section>
@@ -745,31 +715,6 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
 </footer>
 
 
-
-<div class="auth-backdrop" id="adminAccessModal" role="dialog" aria-modal="true" aria-labelledby="adminAccessTitle">
-  <div class="auth-card">
-    <h2 id="adminAccessTitle">THÔNG BÁO QUYỀN TRUY CẬP</h2>
-    <p><strong>Chỉ có admin mới có quyền truy cập.</strong></p>
-    <p class="small">Vui lòng đăng nhập bằng tài khoản và mật khẩu Admin được cấp để cập nhật dữ liệu hệ thống.</p>
-    <button class="btn btn-green" type="button" onclick="continueAdminLogin()">ĐĂNG NHẬP ADMIN</button>
-    <button class="btn btn-light" type="button" onclick="closeAdminAccess()">ĐÓNG</button>
-  </div>
-</div>
-
-<div class="auth-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
-  <div class="auth-card">
-    <h2 id="adminLoginTitle">ĐĂNG NHẬP QUẢN TRỊ</h2>
-    <p class="small">Chỉ tài khoản được cấp quyền mới được cập nhật dữ liệu hệ thống.</p>
-    <form onsubmit="adminLogin(event)">
-      <label for="adminUsername">TÊN ĐĂNG NHẬP</label>
-      <input id="adminUsername" autocomplete="username" required>
-      <label for="adminPassword" style="margin-top:10px">MẬT KHẨU ADMIN</label>
-      <input id="adminPassword" type="password" autocomplete="current-password" required>
-      <button class="btn btn-green" type="submit">ĐĂNG NHẬP</button>
-      <button class="btn btn-light" type="button" onclick="closeAdminLogin()">ĐÓNG</button>
-    </form>
-  </div>
-</div>
 
 <script>
 /* =====================================
@@ -787,64 +732,6 @@ let selectedFile = null;
 let uploadedFileUrl = '';
 
 let currentOcrWorker = null;
-let isAdmin = false;
-
-async function api(path, options = {}) {
-  const response = await fetch(path, { credentials: 'same-origin', ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `Lỗi máy chủ (${response.status})`);
-  return data;
-}
-
-function openAdminAccess() {
-  document.getElementById('adminAccessModal').style.display = 'flex';
-}
-function closeAdminAccess() {
-  document.getElementById('adminAccessModal').style.display = 'none';
-}
-function continueAdminLogin() {
-  closeAdminAccess();
-  openAdminLogin();
-}
-function openAdminLogin() {
-  document.getElementById('adminLoginModal').style.display = 'flex';
-  setTimeout(() => document.getElementById('adminUsername').focus(), 0);
-}
-function closeAdminLogin() {
-  document.getElementById('adminLoginModal').style.display = 'none';
-  document.getElementById('adminPassword').value = '';
-  document.getElementById('adminUsername').value = '';
-}
-async function adminLogin(event) {
-  event.preventDefault();
-  try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: document.getElementById('adminUsername').value, password: document.getElementById('adminPassword').value }) });
-    isAdmin = true;
-    closeAdminLogin();
-    updateAdminUI();
-    await loadData();
-    showTab('management', document.getElementById('adminNavBtn'));
-    showMessage('Đăng nhập Admin thành công. Bạn đã được phép cập nhật dữ liệu.');
-  } catch (e) { showMessage(e.message); }
-}
-async function adminLogout() {
-  try { await api('/api/admin/logout', { method: 'POST', body: '{}' }); } catch (_) {}
-  isAdmin = false; updateAdminUI();
-  const dashboardButton = document.querySelector('.nav button'); if (dashboardButton) showTab('dashboard', dashboardButton);
-  showMessage('Đã đăng xuất Admin.');
-}
-function updateAdminUI() {
-  document.getElementById('adminNavBtn').hidden = false;
-  document.getElementById('adminLogoutBtn').hidden = !isAdmin;
-  document.getElementById('saveDriveBtn').hidden = !isAdmin;
-  document.getElementById('management').hidden = !isAdmin;
-  document.getElementById('legalAdminEditor').hidden = !isAdmin;
-  renderCountries(); renderLegal();
-}
-async function checkAdminSession() {
-  try { await api('/api/admin/me'); isAdmin = true; } catch (_) { isAdmin = false; }
-  updateAdminUI();
-}
-
 
 
 /* =====================================
@@ -919,10 +806,6 @@ function showMessage(message) {
 
 function showTab(id, button) {
 
-  if (id === 'management' && !isAdmin) {
-    openAdminAccess();
-    return;
-  }
   document.querySelectorAll('.section')
     .forEach(x => x.classList.remove('active'));
 
@@ -939,11 +822,25 @@ function showTab(id, button) {
    TẢI DỮ LIỆU
 ===================================== */
 
-async function loadData() {
-  try {
-    appData = await api('/api/data');
-    renderDashboard(); renderCatalog(); renderCountries(); renderLegal(); renderCountrySelect();
-  } catch (err) { showMessage('Lỗi tải dữ liệu: ' + err.message); }
+function loadData() {
+
+  google.script.run
+    .withSuccessHandler(data => {
+
+      appData = data;
+
+      renderDashboard();
+      renderCatalog();
+      renderCountries();
+      renderLegal();
+      renderCountrySelect();
+
+    })
+    .withFailureHandler(err => {
+      showMessage('Lỗi tải dữ liệu: ' + err.message);
+    })
+    .getInitialData();
+
 }
 
 
@@ -1078,12 +975,11 @@ function showDetail(id) {
         <strong>${escapeHTML(f[0])}:</strong>
         ${escapeHTML(f[1] || 'Chưa cập nhật')}
       </p>
-    `).join('') + (isAdmin ? `
-      <div class="btn-group">
-        <button class="btn" onclick="editDocument('${escapeHTML(doc.ID)}')">Chỉnh sửa dữ liệu</button>
-        <button class="btn btn-red" onclick="deactivateDocument('${escapeHTML(doc.ID)}')">Ngừng sử dụng</button>
-      </div>
-    ` : '');
+    `).join('') + `
+      <button class="btn" onclick="editDocument('${escapeHTML(doc.ID)}')">
+        Chỉnh sửa dữ liệu
+      </button>
+    `;
 
   document.getElementById('documentDetail')
     .scrollIntoView({behavior:'smooth'});
@@ -1106,7 +1002,12 @@ function renderCountries() {
           <td>${escapeHTML(c.QUAN_HE_APOSTILLE)}</td>
           <td>${escapeHTML(c.NGAY_HIEU_LUC)}</td>
           <td>${escapeHTML(c.GHI_CHU)}</td>
-          <td>${isAdmin ? `<button class="btn btn-light" onclick="editCountry('${escapeHTML(c.ID)}')">Sửa</button> <button class="btn btn-red" onclick="deactivateCountry('${escapeHTML(c.ID)}')">Ngừng</button>` : ''}</td>
+          <td>
+            <button class="btn btn-light"
+              onclick="editCountry('${escapeHTML(c.ID)}')">
+              Sửa
+            </button>
+          </td>
         </tr>
       `).join('')
       : '<tr><td colspan="5" class="empty">Chưa có dữ liệu.</td></tr>';
@@ -1136,7 +1037,6 @@ function renderCountrySelect() {
 
 function editCountry(id) {
 
-  if (!isAdmin) return showMessage('Chỉ Admin được chỉnh sửa dữ liệu.');
   const c = appData.countries.find(x => x.ID === id);
 
   if (!c) return;
@@ -1148,8 +1048,8 @@ function editCountry(id) {
   document.getElementById('countrySource').value = c.NGUON_THAM_KHAO || '';
   document.getElementById('countryNote').value = c.GHI_CHU || '';
 
-  showTab('management', document.getElementById('adminNavBtn'));
-  document.getElementById('management').scrollIntoView({behavior:'smooth'});
+  document.getElementById('management')
+    .scrollIntoView({behavior:'smooth'});
 }
 
 
@@ -1167,12 +1067,30 @@ function resetCountryForm() {
 }
 
 
-async function saveCountry() {
-  if (!isAdmin) return showMessage('Bạn không có quyền cập nhật dữ liệu.');
-  const data = { id: document.getElementById('countryEditId').value, name: document.getElementById('countryName').value.trim(), relation: document.getElementById('countryRelation').value, effectiveDate: document.getElementById('countryDate').value, source: document.getElementById('countrySource').value, note: document.getElementById('countryNote').value };
-  if (!data.name) return showMessage('Vui lòng nhập tên quốc gia.');
-  try { const result = await api('/api/admin/countries', { method: 'POST', body: JSON.stringify(data) }); showMessage(result.message); resetCountryForm(); await loadData(); }
-  catch (e) { showMessage(e.message); }
+function saveCountry() {
+
+  const data = {
+    id: document.getElementById('countryEditId').value,
+    name: document.getElementById('countryName').value.trim(),
+    relation: document.getElementById('countryRelation').value,
+    effectiveDate: document.getElementById('countryDate').value,
+    source: document.getElementById('countrySource').value,
+    note: document.getElementById('countryNote').value
+  };
+
+  if (!data.name) {
+    showMessage('Vui lòng nhập tên quốc gia.');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(msg => {
+      showMessage(msg);
+      resetCountryForm();
+      loadData();
+    })
+    .withFailureHandler(err => showMessage(err.message))
+    .saveCountry(data);
 }
 
 
@@ -1190,8 +1108,9 @@ function renderLegal() {
         <td>${escapeHTML(x.DIEU_KHOAN)}</td>
         <td>${escapeHTML(x.NGAY_HIEU_LUC)}</td>
         <td>
-          ${x.DUONG_DAN ? `<a href="${escapeHTML(x.DUONG_DAN)}" target="_blank" rel="noopener">Xem văn bản</a>` : ''}
-          ${isAdmin ? `<button class="btn btn-light" onclick="editLegal('${escapeHTML(x.ID)}')">Sửa</button>` : ''}
+          ${x.DUONG_DAN
+            ? `<a href="${escapeHTML(x.DUONG_DAN)}" target="_blank" rel="noopener">Xem văn bản</a>`
+            : ''}
         </td>
       </tr>
     `).join('');
@@ -1202,18 +1121,63 @@ function renderLegal() {
    QUẢN LÝ VĂN BẢN
 ===================================== */
 
-async function saveDocument() {
-  if (!isAdmin) return showMessage('Bạn không có quyền cập nhật dữ liệu.');
-  const data = { id: document.getElementById('editId').value, name: document.getElementById('dName').value.trim(), foreignName: document.getElementById('dForeign').value, keywords: document.getElementById('dKeywords').value, country: document.getElementById('dCountry').value, authority: document.getElementById('dAuthority').value, group: document.getElementById('dGroup').value, apostilleScope: document.getElementById('dScope').value, legalization: document.getElementById('dLegalization').value, conditions: document.getElementById('dConditions').value, rejectConditions: document.getElementById('dReject').value, legalBasis: document.getElementById('dLegal').value, notes: document.getElementById('dNotes').value, status: 'ACTIVE' };
-  if (!data.name) return showMessage('Vui lòng nhập tên giấy tờ.');
-  try { const result = await api('/api/admin/documents', { method: 'POST', body: JSON.stringify(data) }); showMessage(result.message); resetDocumentForm(); await loadData(); }
-  catch (e) { showMessage(e.message); }
+function saveDocument() {
+
+  const data = {
+
+    id: document.getElementById('editId').value,
+
+    name: document.getElementById('dName').value.trim(),
+
+    foreignName: document.getElementById('dForeign').value,
+
+    keywords: document.getElementById('dKeywords').value,
+
+    country: document.getElementById('dCountry').value,
+
+    authority: document.getElementById('dAuthority').value,
+
+    group: document.getElementById('dGroup').value,
+
+    apostilleScope: document.getElementById('dScope').value,
+
+    legalization: document.getElementById('dLegalization').value,
+
+    conditions: document.getElementById('dConditions').value,
+
+    rejectConditions: document.getElementById('dReject').value,
+
+    legalBasis: document.getElementById('dLegal').value,
+
+    notes: document.getElementById('dNotes').value,
+
+    status: 'ACTIVE'
+  };
+
+  if (!data.name) {
+    showMessage('Vui lòng nhập tên giấy tờ.');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(res => {
+
+      showMessage(res.message);
+
+      resetDocumentForm();
+      loadData();
+
+    })
+    .withFailureHandler(err => {
+      showMessage(err.message);
+    })
+    .saveDocument(data);
+
 }
 
 
 function editDocument(id) {
 
-  if (!isAdmin) return showMessage('Chỉ Admin được chỉnh sửa dữ liệu.');
   const d = appData.documents.find(x => x.ID === id);
 
   if (!d) return;
@@ -1237,8 +1201,8 @@ function editDocument(id) {
   document.getElementById('dLegal').value = d.CAN_CU_PHAP_LY || '';
   document.getElementById('dNotes').value = d.GHI_CHU || '';
 
-  showTab('management', document.getElementById('adminNavBtn'));
-  document.getElementById('management').scrollIntoView({behavior:'smooth'});
+  document.getElementById('management')
+    .scrollIntoView({behavior:'smooth'});
 }
 
 
@@ -1262,37 +1226,6 @@ function resetDocumentForm() {
   document.getElementById('dLegalization').value = 'CAN_XAC_MINH';
 }
 
-
-async function deactivateDocument(id) {
-  if (!isAdmin || !confirm('Ngừng sử dụng văn bản này? Dữ liệu sẽ được giữ lại trong Google Sheets.')) return;
-  try { const r = await api('/api/admin/documents?id=' + encodeURIComponent(id), { method: 'DELETE' }); showMessage(r.message); await loadData(); }
-  catch (e) { showMessage(e.message); }
-}
-async function deactivateCountry(id) {
-  if (!isAdmin || !confirm('Ngừng sử dụng quốc gia này?')) return;
-  try { const r = await api('/api/admin/countries?id=' + encodeURIComponent(id), { method: 'DELETE' }); showMessage(r.message); await loadData(); }
-  catch (e) { showMessage(e.message); }
-}
-function resetLegalForm() { ['legalEditId','legalName','legalNumber','legalClause','legalDate','legalUrl','legalNote'].forEach(id => document.getElementById(id).value = ''); }
-function editLegal(id) {
-  if (!isAdmin) return;
-  const x = appData.legal.find(v => v.ID === id); if (!x) return;
-  document.getElementById('legalEditId').value = x.ID || '';
-  document.getElementById('legalName').value = x.TEN_VAN_BAN || '';
-  document.getElementById('legalNumber').value = x.SO_KY_HIEU || '';
-  document.getElementById('legalClause').value = x.DIEU_KHOAN || '';
-  document.getElementById('legalDate').value = x.NGAY_HIEU_LUC || '';
-  document.getElementById('legalUrl').value = x.DUONG_DAN || '';
-  document.getElementById('legalNote').value = x.GHI_CHU || '';
-  document.getElementById('legalAdminEditor').scrollIntoView({behavior:'smooth'});
-}
-async function saveLegal() {
-  if (!isAdmin) return showMessage('Chỉ Admin được cập nhật căn cứ pháp lý.');
-  const data = { id: document.getElementById('legalEditId').value, name: document.getElementById('legalName').value.trim(), number: document.getElementById('legalNumber').value, clause: document.getElementById('legalClause').value, effectiveDate: document.getElementById('legalDate').value, url: document.getElementById('legalUrl').value, note: document.getElementById('legalNote').value };
-  if (!data.name) return showMessage('Vui lòng nhập tên văn bản pháp lý.');
-  try { const r = await api('/api/admin/legal', { method:'POST', body:JSON.stringify(data) }); showMessage(r.message); resetLegalForm(); await loadData(); }
-  catch(e) { showMessage(e.message); }
-}
 
 /* =====================================
    OCR
@@ -1319,8 +1252,8 @@ async function handleFile(event) {
     return;
   }
 
-  if (selectedFile.size > 3 * 1024 * 1024) {
-    showMessage('Vui lòng chọn file không quá 3 MB.');
+  if (selectedFile.size > 8 * 1024 * 1024) {
+    showMessage('Vui lòng chọn file không quá 8MB.');
     selectedFile = null;
     return;
   }
@@ -1555,14 +1488,45 @@ function selectForComparison(name,country) {
 ===================================== */
 
 async function saveUploadedFile() {
-  if (!selectedFile) return showMessage('Chưa có file.');
-  if (!isAdmin) return showMessage('Chỉ Admin được lưu hồ sơ lên Google Drive.');
-  if (selectedFile.size > 3 * 1024 * 1024) return showMessage('File vượt quá giới hạn 3 MB khi gửi qua Vercel.');
-  try {
-    const base64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = e => resolve(e.target.result.split(',')[1]); reader.onerror = reject; reader.readAsDataURL(selectedFile); });
-    const result = await api('/api/upload', { method: 'POST', body: JSON.stringify({ base64, name: selectedFile.name, mimeType: selectedFile.type }) });
-    uploadedFileUrl = result.url; showMessage('Đã lưu file vào Google Drive: ' + result.name);
-  } catch (e) { showMessage(e.message); }
+
+  if (!selectedFile) {
+    showMessage('Chưa có file.');
+    return;
+  }
+
+  if (selectedFile.size > 8 * 1024 * 1024) {
+    showMessage('File vượt quá giới hạn tải lên.');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+
+    const base64 = e.target.result.split(',')[1];
+
+    google.script.run
+      .withSuccessHandler(res => {
+
+        uploadedFileUrl = res.url;
+
+        showMessage(
+          'Đã lưu file vào Google Drive: ' + res.name
+        );
+
+      })
+      .withFailureHandler(err => {
+        showMessage(err.message);
+      })
+      .uploadFile({
+        base64: base64,
+        name: selectedFile.name,
+        mimeType: selectedFile.type
+      });
+
+  };
+
+  reader.readAsDataURL(selectedFile);
 }
 
 
@@ -1616,9 +1580,17 @@ function compareDocument() {
 
   resultBox.innerHTML = '<div class="loading">Đang đối chiếu dữ liệu...</div>';
 
-  api('/api/compare', { method: 'POST', body: JSON.stringify(input) })
-    .then(renderComparisonResult)
-    .catch(error => { resultBox.innerHTML = '<p>' + escapeHTML(error.message) + '</p>'; });
+  google.script.run
+    .withSuccessHandler(result => {
+      renderComparisonResult(result);
+    })
+    .withFailureHandler(error => {
+
+      resultBox.innerHTML =
+        '<p>' + escapeHTML(error.message) + '</p>';
+
+    })
+    .checkDocument(input);
 
 }
 
@@ -1741,7 +1713,7 @@ window.addEventListener('load', () => {
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 
-  checkAdminSession().finally(() => loadData());
+  loadData();
 
 });
 </script>
