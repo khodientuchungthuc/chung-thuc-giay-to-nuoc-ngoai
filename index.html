@@ -1,0 +1,2080 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Tra cứu văn bản nước ngoài</title>
+
+<!-- OCR -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<!-- Đọc PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+:root {
+  --main: #0bdbb1;
+  --dark: #075c50;
+  --light: #e9fbf7;
+  --text: #243b39;
+  --muted: #72817e;
+  --border: #e1ece9;
+  --white: #ffffff;
+  --green: #16845e;
+  --orange: #c77a15;
+  --red: #bd4141;
+  --blue: #356bc0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f3f7f6;
+  color: var(--text);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* HEADER */
+
+.header {
+  background: var(--main);
+  padding: 25px 15px;
+  text-align: center;
+  color: #064a40;
+}
+
+.header .agency {
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 12px;
+  letter-spacing: .3px;
+}
+
+.header h1 {
+  font-size: 24px;
+  margin: 0;
+  font-weight: 800;
+}
+
+.header p {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+/* LAYOUT */
+
+.container {
+  max-width: 1450px;
+  margin: 24px auto;
+  padding: 0 18px 35px;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px #00000008;
+}
+
+.nav button {
+  border: 0;
+  background: #f0f6f4;
+  color: #53645f;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.nav button.active {
+  background: var(--dark);
+  color: white;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 9px #00000006;
+}
+
+.panel h2 {
+  font-size: 18px;
+  margin: 0 0 17px;
+  color: var(--dark);
+}
+
+.panel h3 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+/* STATISTICS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  padding: 20px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--border);
+}
+
+.stat strong {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 7px;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stat:nth-child(1) strong { color: var(--dark); }
+.stat:nth-child(2) strong { color: var(--green); }
+.stat:nth-child(3) strong { color: var(--orange); }
+.stat:nth-child(4) strong { color: var(--blue); }
+.stat:nth-child(5) strong { color: var(--red); }
+
+/* FORM */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.field {
+  margin-bottom: 13px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+input, select, textarea {
+  width: 100%;
+  border: 1px solid #d8e4e0;
+  background: #fff;
+  padding: 11px 12px;
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #0baf92;
+  box-shadow: 0 0 0 3px #0bdbb120;
+}
+
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+/* BUTTON */
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 17px;
+  background: var(--dark);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.btn:hover {
+  opacity: .9;
+}
+
+.btn-green {
+  background: #0c9c7e;
+}
+
+.btn-orange {
+  background: #bb7518;
+}
+
+.btn-red {
+  background: #b94a4a;
+}
+
+.btn-light {
+  background: #edf6f3;
+  color: var(--dark);
+  border: 1px solid var(--border);
+}
+
+.btn-group {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* TABLE */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 750px;
+  font-size: 13px;
+}
+
+th {
+  background: #e8f7f3;
+  color: #075c50;
+  text-align: left;
+  padding: 12px;
+  white-space: nowrap;
+}
+
+td {
+  border-bottom: 1px solid #e9efed;
+  padding: 12px;
+  vertical-align: top;
+}
+
+tr:hover td {
+  background: #f9fcfb;
+}
+
+/* BADGES */
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-green {
+  background: #e1f6eb;
+  color: #15734b;
+}
+
+.badge-orange {
+  background: #fff1dc;
+  color: #9b5c0c;
+}
+
+.badge-red {
+  background: #fde9e9;
+  color: #aa3333;
+}
+
+.badge-blue {
+  background: #e7efff;
+  color: #315fa5;
+}
+
+.badge-gray {
+  background: #edf0ef;
+  color: #5f6c68;
+}
+
+/* OCR */
+
+.upload-area {
+  border: 2px dashed #a5dcd0;
+  background: #f3fbf8;
+  border-radius: 12px;
+  padding: 30px 15px;
+  text-align: center;
+}
+
+.upload-area strong {
+  color: var(--dark);
+  font-size: 15px;
+}
+
+.progress {
+  height: 9px;
+  background: #e7efec;
+  border-radius: 10px;
+  margin: 14px 0;
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--main);
+  transition: width .2s;
+}
+
+.preview {
+  max-width: 100%;
+  max-height: 350px;
+  margin-top: 12px;
+  border-radius: 8px;
+  display: none;
+}
+
+/* RESULT */
+
+.result {
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  background: #f8fbfa;
+  display: none;
+}
+
+.result h3 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+
+.result-green {
+  border-left: 5px solid #15945e;
+}
+
+.result-orange {
+  border-left: 5px solid #d28a24;
+}
+
+.result-red {
+  border-left: 5px solid #c34747;
+}
+
+.result ul {
+  padding-left: 20px;
+  line-height: 1.8;
+}
+
+.result p {
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+/* NOTICE */
+
+.notice {
+  padding: 13px;
+  background: #fff8e8;
+  border: 1px solid #f0dcae;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.loading {
+  color: var(--dark);
+  font-weight: 700;
+  padding: 10px 0;
+}
+
+.footer {
+  background: #075c50;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.empty {
+  text-align: center;
+  padding: 25px;
+  color: var(--muted);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:600px) {
+  .container {
+    padding: 0 10px 25px;
+  }
+
+  .header h1 {
+    font-size: 19px;
+  }
+
+  .header .agency {
+    font-size: 13px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 14px;
+  }
+
+  .stat strong {
+    font-size: 24px;
+  }
+
+  .nav button {
+    flex: 1 1 45%;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="agency">
+    ỦY BAN NHÂN DÂN PHƯỜNG BÀN CỜ, THÀNH PHỐ HỒ CHÍ MINH
+  </div>
+
+  <h1>TRA CỨU VĂN BẢN NƯỚC NGOÀI</h1>
+
+  <p>NHẬN DIỆN - ĐỐI CHIẾU - HỖ TRỢ CHỨNG THỰC BẢN SAO</p>
+</header>
+
+
+<div class="container">
+
+<!-- MENU -->
+
+<div class="nav">
+
+  <button class="active" onclick="showTab('dashboard',this)">
+    📊 Thống kê
+  </button>
+
+  <button onclick="showTab('catalog',this)">
+    📚 Danh mục văn bản
+  </button>
+
+  <button onclick="showTab('recognition',this)">
+    🔍 Nhận diện giấy tờ
+  </button>
+
+  <button onclick="showTab('comparison',this)">
+    ⚖️ Đối chiếu
+  </button>
+
+  <button onclick="showTab('management',this)">
+    ⚙️ Quản lý dữ liệu
+  </button>
+
+</div>
+
+
+<!-- ======================================
+     1. DASHBOARD
+====================================== -->
+
+<section id="dashboard" class="section active">
+
+  <div class="panel">
+    <h2>THỐNG KÊ VĂN BẢN NƯỚC NGOÀI</h2>
+
+    <div class="stats">
+
+      <div class="stat">
+        <strong id="total">0</strong>
+        <span>TỔNG SỐ VĂN BẢN</span>
+      </div>
+
+      <div class="stat">
+        <strong id="noCondition">0</strong>
+        <span>NHÓM KHÔNG CÓ ĐIỀU KIỆN RIÊNG</span>
+      </div>
+
+      <div class="stat">
+        <strong id="conditional">0</strong>
+        <span>NHÓM CÓ ĐIỀU KIỆN</span>
+      </div>
+
+      <div class="stat">
+        <strong id="apostille">0</strong>
+        <span>THUỘC PHẠM VI APOSTILLE</span>
+      </div>
+
+      <div class="stat">
+        <strong id="pending">0</strong>
+        <span>CẦN XÁC MINH</span>
+      </div>
+
+    </div>
+  </div>
+
+
+  <div class="panel">
+
+    <h2>TRA CỨU NHANH</h2>
+
+    <div class="field">
+      <input
+        id="quickSearch"
+        placeholder="Nhập tên giấy tờ, quốc gia, từ khóa..."
+        oninput="quickSearch()">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>TÊN GIẤY TỜ</th>
+            <th>QUỐC GIA</th>
+            <th>NHÓM</th>
+            <th>APOSTILLE</th>
+          </tr>
+        </thead>
+
+        <tbody id="quickResults">
+          <tr><td colspan="5" class="empty">Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="panel">
+    <h2>NGUYÊN TẮC NGHIỆP VỤ</h2>
+
+    <div class="notice">
+      Việc phân loại văn bản trong hệ thống chỉ nhằm hỗ trợ tra cứu.
+      Cán bộ cần kiểm tra bản chính, điều kiện chứng thực, thẩm quyền,
+      phạm vi áp dụng điều ước quốc tế và các trường hợp không được
+      chứng thực theo quy định pháp luật.
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ======================================
+     2. DANH MỤC
+====================================== -->
+
+<section id="catalog" class="section">
+
+  <div class="panel">
+
+    <h2>DANH MỤC GIẤY TỜ NƯỚC NGOÀI</h2>
+
+    <div class="field">
+      <input
+        id="catalogSearch"
+        placeholder="Tìm kiếm nhiều từ khóa..."
+        oninput="renderCatalog()">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>TÊN GIẤY TỜ</th>
+            <th>TÊN NƯỚC NGOÀI</th>
+            <th>QUỐC GIA</th>
+            <th>NHÓM CHỨNG THỰC</th>
+            <th>APOSTILLE</th>
+            <th>CHI TIẾT</th>
+          </tr>
+        </thead>
+
+        <tbody id="catalogResults"></tbody>
+
+      </table>
+    </div>
+
+  </div>
+
+  <div class="panel" id="documentDetail" style="display:none">
+    <h2>THÔNG TIN CHI TIẾT GIẤY TỜ</h2>
+    <div id="detailContent"></div>
+  </div>
+
+</section>
+
+
+<!-- ======================================
+     3. NHẬN DIỆN GIẤY TỜ
+====================================== -->
+
+<section id="recognition" class="section">
+
+  <div class="panel">
+
+    <h2>NHẬN DIỆN GIẤY TỜ NƯỚC NGOÀI</h2>
+
+    <div class="upload-area">
+
+      <strong>📄 TẢI LÊN GIẤY TỜ CẦN KIỂM TRA</strong>
+
+      <p class="small">
+        Hỗ trợ PDF, JPG, PNG, WEBP.
+        OCR được thực hiện trên trình duyệt.
+      </p>
+
+      <input
+        type="file"
+        id="fileInput"
+        accept=".pdf,.jpg,.jpeg,.png,.webp"
+        onchange="handleFile(event)"
+        style="margin-top:15px">
+
+      <img id="preview" class="preview">
+
+      <div class="progress">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div id="ocrStatus" class="small">
+        Chưa có file được tải lên.
+      </div>
+
+      <div class="btn-group" style="justify-content:center">
+
+        <button class="btn btn-green"
+          onclick="runOCR()">
+          🔍 Nhận diện nội dung
+        </button>
+
+        <button class="btn btn-light"
+          onclick="saveUploadedFile()">
+          Lưu file vào Google Drive
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="field" style="margin-top:20px">
+
+      <label>NỘI DUNG NHẬN DIỆN / VĂN BẢN TRÍCH XUẤT</label>
+
+      <textarea
+        id="ocrText"
+        placeholder="Nội dung nhận diện từ giấy tờ sẽ xuất hiện tại đây. Có thể chỉnh sửa thủ công..."
+        rows="8"></textarea>
+
+    </div>
+
+    <div class="field">
+      <label>TÊN GIẤY TỜ NHẬN DIỆN</label>
+
+      <input
+        id="recognizedName"
+        placeholder="Ví dụ: Birth Certificate, Diploma...">
+    </div>
+
+    <div class="btn-group">
+
+      <button class="btn" onclick="findRecognizedDocument()">
+        Đối chiếu với danh mục
+      </button>
+
+    </div>
+
+    <div id="recognitionResults"></div>
+
+    <div class="notice">
+      OCR chỉ hỗ trợ trích xuất ký tự. Kết quả nhận diện có thể sai,
+      đặc biệt với con dấu, chữ viết tay, tài liệu nhiều ngôn ngữ
+      hoặc hình ảnh chất lượng thấp. Không sử dụng OCR để xác nhận
+      tính thật giả của giấy tờ.
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ======================================
+     4. ĐỐI CHIẾU
+====================================== -->
+
+<section id="comparison" class="section">
+
+  <div class="panel">
+
+    <h2>ĐỐI CHIẾU GIẤY TỜ VÀ KIỂM TRA ĐIỀU KIỆN CHỨNG THỰC</h2>
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>TÊN GIẤY TỜ CẦN KIỂM TRA *</label>
+
+        <input
+          id="checkName"
+          placeholder="Ví dụ: Giấy khai sinh / Birth Certificate">
+      </div>
+
+      <div class="field">
+        <label>QUỐC GIA CẤP *</label>
+
+        <select id="checkCountry">
+          <option value="">-- Chọn quốc gia --</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>CÓ CHỨNG NHẬN APOSTILLE?</label>
+
+        <select id="checkApostille">
+          <option value="KHONG">Không</option>
+          <option value="CO">Có</option>
+          <option value="CHUA_RO">Chưa rõ</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>ĐÃ KIỂM TRA TÍNH HỢP LỆ APOSTILLE?</label>
+
+        <select id="checkApostilleVerified">
+          <option value="NO">Chưa xác minh</option>
+          <option value="YES">Đã xác minh</option>
+        </select>
+      </div>
+
+    </div>
+
+    <h3>KIỂM TRA BẢN CHÍNH</h3>
+
+    <div class="field">
+      <label>
+        <input type="checkbox" id="originalValid" style="width:auto">
+        Đã xuất trình bản chính hợp lệ
+      </label>
+
+      <label>
+        <input type="checkbox" id="readable" style="width:auto">
+        Bản chính rõ ràng, đầy đủ, có thể đối chiếu
+      </label>
+
+      <label>
+        <input type="checkbox" id="noSuspicion" style="width:auto">
+        Không phát hiện dấu hiệu sửa chữa, giả mạo hoặc bất thường
+      </label>
+
+      <label>
+        <input type="checkbox" id="conditionsMet" style="width:auto">
+        Đã đáp ứng các điều kiện riêng của loại giấy tờ
+      </label>
+    </div>
+
+    <div class="notice">
+      Các ô kiểm tra là thông tin do cán bộ nhập. Việc tích chọn
+      không thay thế việc kiểm tra trực tiếp bản chính, xác minh
+      nguồn gốc và áp dụng quy định pháp luật.
+    </div>
+
+    <div class="btn-group">
+
+      <button class="btn btn-green"
+        onclick="compareDocument()">
+        ⚖️ THỰC HIỆN ĐỐI CHIẾU
+      </button>
+
+      <button class="btn btn-light"
+        onclick="resetComparison()">
+        Làm mới
+      </button>
+
+    </div>
+
+    <div id="comparisonResult" class="result"></div>
+
+  </div>
+
+</section>
+
+
+<!-- ======================================
+     5. QUẢN LÝ DỮ LIỆU
+====================================== -->
+
+<section id="management" class="section">
+
+  <div class="panel">
+
+    <h2>QUẢN LÝ DANH MỤC VĂN BẢN</h2>
+
+    <p class="small">
+      Thông tin tại đây sẽ được lưu trực tiếp vào Google Sheets.
+      Mỗi bản ghi cần được rà soát và phê duyệt trước khi sử dụng.
+    </p>
+
+    <input type="hidden" id="editId">
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>TÊN GIẤY TỜ TIẾNG VIỆT *</label>
+        <input id="dName" placeholder="Ví dụ: Giấy khai sinh">
+      </div>
+
+      <div class="field">
+        <label>TÊN GIẤY TỜ TIẾNG NƯỚC NGOÀI</label>
+        <input id="dForeign" placeholder="Birth Certificate">
+      </div>
+
+      <div class="field">
+        <label>TỪ KHÓA / TÊN GỌI KHÁC</label>
+        <input id="dKeywords">
+      </div>
+
+      <div class="field">
+        <label>QUỐC GIA</label>
+        <input id="dCountry">
+      </div>
+
+      <div class="field">
+        <label>CƠ QUAN CẤP</label>
+        <input id="dAuthority">
+      </div>
+
+      <div class="field">
+        <label>NHÓM CHỨNG THỰC</label>
+
+        <select id="dGroup">
+          <option value="KHONG_DIEU_KIEN">
+            Không có điều kiện riêng
+          </option>
+          <option value="CO_DIEU_KIEN">
+            Có điều kiện
+          </option>
+          <option value="CAN_XAC_MINH">
+            Cần xác minh
+          </option>
+        </select>
+
+      </div>
+
+      <div class="field">
+        <label>PHẠM VI APOSTILLE</label>
+
+        <select id="dScope">
+          <option value="TRONG_PHAM_VI">
+            Trong phạm vi
+          </option>
+          <option value="NGOAI_PHAM_VI">
+            Ngoài phạm vi
+          </option>
+          <option value="CAN_XAC_MINH">
+            Cần xác minh
+          </option>
+        </select>
+
+      </div>
+
+      <div class="field">
+        <label>YÊU CẦU HỢP PHÁP HÓA</label>
+
+        <select id="dLegalization">
+          <option value="CAN_XAC_MINH">Cần xác minh</option>
+          <option value="CAN_HOP_PHAP_HOA">Cần hợp pháp hóa</option>
+          <option value="APOSTILLE">Apostille theo phạm vi áp dụng</option>
+          <option value="MIEN">Thuộc trường hợp miễn</option>
+        </select>
+
+      </div>
+
+      <div class="field full">
+        <label>ĐIỀU KIỆN CHỨNG THỰC</label>
+        <textarea id="dConditions"></textarea>
+      </div>
+
+      <div class="field full">
+        <label>TRƯỜNG HỢP KHÔNG ĐƯỢC CHỨNG THỰC</label>
+        <textarea id="dReject"></textarea>
+      </div>
+
+      <div class="field full">
+        <label>CĂN CỨ PHÁP LÝ</label>
+        <textarea id="dLegal"></textarea>
+      </div>
+
+      <div class="field full">
+        <label>GHI CHÚ NGHIỆP VỤ</label>
+        <textarea id="dNotes"></textarea>
+      </div>
+
+    </div>
+
+    <div class="btn-group">
+
+      <button class="btn btn-green" onclick="saveDocument()">
+        LƯU VĂN BẢN
+      </button>
+
+      <button class="btn btn-light" onclick="resetDocumentForm()">
+        NHẬP MỚI
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div class="panel">
+
+    <h2>QUẢN LÝ QUỐC GIA VÀ APOSTILLE</h2>
+
+    <input type="hidden" id="countryEditId">
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>TÊN QUỐC GIA *</label>
+        <input id="countryName">
+      </div>
+
+      <div class="field">
+        <label>QUAN HỆ APOSTILLE VỚI VIỆT NAM</label>
+
+        <select id="countryRelation">
+          <option value="AP_DUNG">Có quan hệ áp dụng</option>
+          <option value="KHONG_AP_DUNG">Không có quan hệ áp dụng</option>
+          <option value="CHUA_AP_DUNG">Chưa đến ngày áp dụng</option>
+          <option value="CAN_XAC_MINH">Cần xác minh</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>NGÀY HIỆU LỰC</label>
+        <input id="countryDate" placeholder="dd/MM/yyyy">
+      </div>
+
+      <div class="field">
+        <label>NGUỒN THAM KHẢO</label>
+        <input id="countrySource">
+      </div>
+
+      <div class="field full">
+        <label>GHI CHÚ</label>
+        <textarea id="countryNote"></textarea>
+      </div>
+
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-green" onclick="saveCountry()">
+        LƯU QUỐC GIA
+      </button>
+
+      <button class="btn btn-light" onclick="resetCountryForm()">
+        NHẬP MỚI
+      </button>
+    </div>
+
+    <h3 style="margin-top:25px">DANH SÁCH QUỐC GIA</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>QUỐC GIA</th>
+            <th>QUAN HỆ APOSTILLE</th>
+            <th>NGÀY HIỆU LỰC</th>
+            <th>GHI CHÚ</th>
+            <th>THAO TÁC</th>
+          </tr>
+        </thead>
+
+        <tbody id="countryResults"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+
+  <div class="panel">
+
+    <h2>CĂN CỨ PHÁP LÝ ĐÃ CẬP NHẬT</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>VĂN BẢN</th>
+            <th>SỐ KÝ HIỆU</th>
+            <th>ĐIỀU KHOẢN</th>
+            <th>NGÀY HIỆU LỰC</th>
+            <th>NGUỒN</th>
+          </tr>
+        </thead>
+
+        <tbody id="legalResults"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</section>
+
+</div>
+
+
+<footer class="footer">
+  <strong>ỦY BAN NHÂN DÂN PHƯỜNG BÀN CỜ</strong><br>
+  THÀNH PHỐ HỒ CHÍ MINH<br>
+  HỆ THỐNG HỖ TRỢ TRA CỨU VÀ ĐỐI CHIẾU VĂN BẢN NƯỚC NGOÀI
+</footer>
+
+
+<script>
+
+/* =====================================
+   BIẾN DỮ LIỆU
+===================================== */
+
+let appData = {
+  documents: [],
+  countries: [],
+  legal: [],
+  stats: {}
+};
+
+let selectedFile = null;
+let uploadedFileUrl = '';
+
+let currentOcrWorker = null;
+
+
+/* =====================================
+   TIỆN ÍCH
+===================================== */
+
+function escapeHTML(value) {
+
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[ch]);
+}
+
+
+function normalizeText(value) {
+
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+
+function badgeGroup(value) {
+
+  if (value === 'KHONG_DIEU_KIEN') {
+    return '<span class="badge badge-green">Không có điều kiện riêng</span>';
+  }
+
+  if (value === 'CO_DIEU_KIEN') {
+    return '<span class="badge badge-orange">Có điều kiện</span>';
+  }
+
+  return '<span class="badge badge-gray">Cần xác minh</span>';
+}
+
+
+function badgeApostille(value) {
+
+  if (value === 'TRONG_PHAM_VI') {
+    return '<span class="badge badge-blue">Trong phạm vi</span>';
+  }
+
+  if (value === 'NGOAI_PHAM_VI') {
+    return '<span class="badge badge-orange">Ngoài phạm vi</span>';
+  }
+
+  return '<span class="badge badge-gray">Cần xác minh</span>';
+}
+
+
+function showMessage(message) {
+  alert(message);
+}
+
+
+/* =====================================
+   ĐIỀU HƯỚNG
+===================================== */
+
+function showTab(id, button) {
+
+  document.querySelectorAll('.section')
+    .forEach(x => x.classList.remove('active'));
+
+  document.querySelectorAll('.nav button')
+    .forEach(x => x.classList.remove('active'));
+
+  document.getElementById(id).classList.add('active');
+
+  button.classList.add('active');
+}
+
+
+/* =====================================
+   TẢI DỮ LIỆU
+===================================== */
+
+function loadData() {
+
+  google.script.run
+    .withSuccessHandler(data => {
+
+      appData = data;
+
+      renderDashboard();
+      renderCatalog();
+      renderCountries();
+      renderLegal();
+      renderCountrySelect();
+
+    })
+    .withFailureHandler(err => {
+      showMessage('Lỗi tải dữ liệu: ' + err.message);
+    })
+    .getInitialData();
+
+}
+
+
+function renderDashboard() {
+
+  const s = appData.stats || {};
+
+  document.getElementById('total').textContent = s.total || 0;
+  document.getElementById('noCondition').textContent = s.noCondition || 0;
+  document.getElementById('conditional').textContent = s.conditional || 0;
+  document.getElementById('apostille').textContent = s.apostille || 0;
+  document.getElementById('pending').textContent = s.pending || 0;
+
+  quickSearch();
+}
+
+
+/* =====================================
+   TRA CỨU NHANH
+===================================== */
+
+function quickSearch() {
+
+  const keyword = normalizeText(
+    document.getElementById('quickSearch').value
+  );
+
+  const terms = keyword.split(' ').filter(Boolean);
+
+  const rows = appData.documents.filter(doc => {
+
+    const text = normalizeText([
+      doc.TEN_VIET_NAM,
+      doc.TEN_NUOC_NGOAI,
+      doc.TU_KHOA,
+      doc.QUOC_GIA
+    ].join(' '));
+
+    return terms.every(term => text.includes(term));
+
+  });
+
+  document.getElementById('quickResults').innerHTML =
+    rows.length
+      ? rows.map((doc,i) => `
+        <tr>
+          <td>${i+1}</td>
+          <td>${escapeHTML(doc.TEN_VIET_NAM)}</td>
+          <td>${escapeHTML(doc.QUOC_GIA)}</td>
+          <td>${badgeGroup(doc.NHOM_CHUNG_THUC)}</td>
+          <td>${badgeApostille(doc.PHAM_VI_APOSTILLE)}</td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="5" class="empty">Không tìm thấy dữ liệu.</td></tr>';
+}
+
+
+/* =====================================
+   DANH MỤC
+===================================== */
+
+function renderCatalog() {
+
+  const keyword = normalizeText(
+    document.getElementById('catalogSearch').value
+  );
+
+  const terms = keyword.split(' ').filter(Boolean);
+
+  const rows = appData.documents.filter(doc => {
+
+    const text = normalizeText([
+      doc.TEN_VIET_NAM,
+      doc.TEN_NUOC_NGOAI,
+      doc.TU_KHOA,
+      doc.QUOC_GIA,
+      doc.CO_QUAN_CAP
+    ].join(' '));
+
+    return terms.every(term => text.includes(term));
+
+  });
+
+  document.getElementById('catalogResults').innerHTML =
+    rows.length
+      ? rows.map((doc,i) => `
+        <tr>
+          <td>${i+1}</td>
+          <td>${escapeHTML(doc.TEN_VIET_NAM)}</td>
+          <td>${escapeHTML(doc.TEN_NUOC_NGOAI)}</td>
+          <td>${escapeHTML(doc.QUOC_GIA)}</td>
+          <td>${badgeGroup(doc.NHOM_CHUNG_THUC)}</td>
+          <td>${badgeApostille(doc.PHAM_VI_APOSTILLE)}</td>
+          <td>
+            <button class="btn btn-light"
+              onclick="showDetail('${escapeHTML(doc.ID)}')">
+              Chi tiết
+            </button>
+          </td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="7" class="empty">Chưa có dữ liệu.</td></tr>';
+}
+
+
+function showDetail(id) {
+
+  const doc = appData.documents.find(x => x.ID === id);
+
+  if (!doc) return;
+
+  document.getElementById('documentDetail').style.display = 'block';
+
+  const fields = [
+    ['Tên văn bản', doc.TEN_VIET_NAM],
+    ['Tên nước ngoài', doc.TEN_NUOC_NGOAI],
+    ['Từ khóa', doc.TU_KHOA],
+    ['Quốc gia', doc.QUOC_GIA],
+    ['Cơ quan cấp', doc.CO_QUAN_CAP],
+    ['Nhóm chứng thực', doc.NHOM_CHUNG_THUC],
+    ['Phạm vi Apostille', doc.PHAM_VI_APOSTILLE],
+    ['Yêu cầu hợp pháp hóa', doc.YEU_CAU_HOP_PHAP_HOA],
+    ['Điều kiện', doc.DIEU_KIEN],
+    ['Trường hợp không chứng thực', doc.TRUONG_HOP_KHONG_CHUNG_THUC],
+    ['Căn cứ pháp lý', doc.CAN_CU_PHAP_LY],
+    ['Ghi chú', doc.GHI_CHU]
+  ];
+
+  document.getElementById('detailContent').innerHTML =
+    fields.map(f => `
+      <p>
+        <strong>${escapeHTML(f[0])}:</strong>
+        ${escapeHTML(f[1] || 'Chưa cập nhật')}
+      </p>
+    `).join('') + `
+      <button class="btn" onclick="editDocument('${escapeHTML(doc.ID)}')">
+        Chỉnh sửa dữ liệu
+      </button>
+    `;
+
+  document.getElementById('documentDetail')
+    .scrollIntoView({behavior:'smooth'});
+}
+
+
+/* =====================================
+   QUỐC GIA
+===================================== */
+
+function renderCountries() {
+
+  const rows = appData.countries || [];
+
+  document.getElementById('countryResults').innerHTML =
+    rows.length
+      ? rows.map(c => `
+        <tr>
+          <td>${escapeHTML(c.QUOC_GIA)}</td>
+          <td>${escapeHTML(c.QUAN_HE_APOSTILLE)}</td>
+          <td>${escapeHTML(c.NGAY_HIEU_LUC)}</td>
+          <td>${escapeHTML(c.GHI_CHU)}</td>
+          <td>
+            <button class="btn btn-light"
+              onclick="editCountry('${escapeHTML(c.ID)}')">
+              Sửa
+            </button>
+          </td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="5" class="empty">Chưa có dữ liệu.</td></tr>';
+}
+
+
+function renderCountrySelect() {
+
+  const select = document.getElementById('checkCountry');
+
+  select.innerHTML =
+    '<option value="">-- Chọn quốc gia --</option>' +
+    appData.countries.map(c => `
+      <option value="${escapeHTML(c.QUOC_GIA)}">
+        ${escapeHTML(c.QUOC_GIA)}
+      </option>
+    `).join('');
+}
+
+
+function editCountry(id) {
+
+  const c = appData.countries.find(x => x.ID === id);
+
+  if (!c) return;
+
+  document.getElementById('countryEditId').value = c.ID;
+  document.getElementById('countryName').value = c.QUOC_GIA || '';
+  document.getElementById('countryRelation').value = c.QUAN_HE_APOSTILLE || 'CAN_XAC_MINH';
+  document.getElementById('countryDate').value = c.NGAY_HIEU_LUC || '';
+  document.getElementById('countrySource').value = c.NGUON_THAM_KHAO || '';
+  document.getElementById('countryNote').value = c.GHI_CHU || '';
+
+  document.getElementById('management')
+    .scrollIntoView({behavior:'smooth'});
+}
+
+
+function resetCountryForm() {
+
+  [
+    'countryEditId',
+    'countryName',
+    'countryDate',
+    'countrySource',
+    'countryNote'
+  ].forEach(id => document.getElementById(id).value = '');
+
+  document.getElementById('countryRelation').value = 'CAN_XAC_MINH';
+}
+
+
+function saveCountry() {
+
+  const data = {
+    id: document.getElementById('countryEditId').value,
+    name: document.getElementById('countryName').value.trim(),
+    relation: document.getElementById('countryRelation').value,
+    effectiveDate: document.getElementById('countryDate').value,
+    source: document.getElementById('countrySource').value,
+    note: document.getElementById('countryNote').value
+  };
+
+  if (!data.name) {
+    showMessage('Vui lòng nhập tên quốc gia.');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(msg => {
+      showMessage(msg);
+      resetCountryForm();
+      loadData();
+    })
+    .withFailureHandler(err => showMessage(err.message))
+    .saveCountry(data);
+}
+
+
+/* =====================================
+   CĂN CỨ PHÁP LÝ
+===================================== */
+
+function renderLegal() {
+
+  document.getElementById('legalResults').innerHTML =
+    (appData.legal || []).map(x => `
+      <tr>
+        <td>${escapeHTML(x.TEN_VAN_BAN)}</td>
+        <td>${escapeHTML(x.SO_KY_HIEU)}</td>
+        <td>${escapeHTML(x.DIEU_KHOAN)}</td>
+        <td>${escapeHTML(x.NGAY_HIEU_LUC)}</td>
+        <td>
+          ${x.DUONG_DAN
+            ? `<a href="${escapeHTML(x.DUONG_DAN)}" target="_blank" rel="noopener">Xem văn bản</a>`
+            : ''}
+        </td>
+      </tr>
+    `).join('');
+}
+
+
+/* =====================================
+   QUẢN LÝ VĂN BẢN
+===================================== */
+
+function saveDocument() {
+
+  const data = {
+
+    id: document.getElementById('editId').value,
+
+    name: document.getElementById('dName').value.trim(),
+
+    foreignName: document.getElementById('dForeign').value,
+
+    keywords: document.getElementById('dKeywords').value,
+
+    country: document.getElementById('dCountry').value,
+
+    authority: document.getElementById('dAuthority').value,
+
+    group: document.getElementById('dGroup').value,
+
+    apostilleScope: document.getElementById('dScope').value,
+
+    legalization: document.getElementById('dLegalization').value,
+
+    conditions: document.getElementById('dConditions').value,
+
+    rejectConditions: document.getElementById('dReject').value,
+
+    legalBasis: document.getElementById('dLegal').value,
+
+    notes: document.getElementById('dNotes').value,
+
+    status: 'ACTIVE'
+  };
+
+  if (!data.name) {
+    showMessage('Vui lòng nhập tên giấy tờ.');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(res => {
+
+      showMessage(res.message);
+
+      resetDocumentForm();
+      loadData();
+
+    })
+    .withFailureHandler(err => {
+      showMessage(err.message);
+    })
+    .saveDocument(data);
+
+}
+
+
+function editDocument(id) {
+
+  const d = appData.documents.find(x => x.ID === id);
+
+  if (!d) return;
+
+  document.getElementById('editId').value = d.ID;
+
+  document.getElementById('dName').value = d.TEN_VIET_NAM || '';
+  document.getElementById('dForeign').value = d.TEN_NUOC_NGOAI || '';
+  document.getElementById('dKeywords').value = d.TU_KHOA || '';
+  document.getElementById('dCountry').value = d.QUOC_GIA || '';
+  document.getElementById('dAuthority').value = d.CO_QUAN_CAP || '';
+
+  document.getElementById('dGroup').value = d.NHOM_CHUNG_THUC || 'CAN_XAC_MINH';
+
+  document.getElementById('dScope').value = d.PHAM_VI_APOSTILLE || 'CAN_XAC_MINH';
+
+  document.getElementById('dLegalization').value = d.YEU_CAU_HOP_PHAP_HOA || 'CAN_XAC_MINH';
+
+  document.getElementById('dConditions').value = d.DIEU_KIEN || '';
+  document.getElementById('dReject').value = d.TRUONG_HOP_KHONG_CHUNG_THUC || '';
+  document.getElementById('dLegal').value = d.CAN_CU_PHAP_LY || '';
+  document.getElementById('dNotes').value = d.GHI_CHU || '';
+
+  document.getElementById('management')
+    .scrollIntoView({behavior:'smooth'});
+}
+
+
+function resetDocumentForm() {
+
+  [
+    'editId',
+    'dName',
+    'dForeign',
+    'dKeywords',
+    'dCountry',
+    'dAuthority',
+    'dConditions',
+    'dReject',
+    'dLegal',
+    'dNotes'
+  ].forEach(id => document.getElementById(id).value = '');
+
+  document.getElementById('dGroup').value = 'CAN_XAC_MINH';
+  document.getElementById('dScope').value = 'CAN_XAC_MINH';
+  document.getElementById('dLegalization').value = 'CAN_XAC_MINH';
+}
+
+
+/* =====================================
+   OCR
+===================================== */
+
+async function handleFile(event) {
+
+  selectedFile = event.target.files[0];
+
+  uploadedFileUrl = '';
+
+  if (!selectedFile) return;
+
+  const allowed = [
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+  ];
+
+  if (!allowed.includes(selectedFile.type)) {
+    showMessage('Định dạng file không được hỗ trợ.');
+    selectedFile = null;
+    return;
+  }
+
+  if (selectedFile.size > 8 * 1024 * 1024) {
+    showMessage('Vui lòng chọn file không quá 8MB.');
+    selectedFile = null;
+    return;
+  }
+
+  document.getElementById('ocrStatus').textContent =
+    'Đã chọn: ' + selectedFile.name;
+
+  const preview = document.getElementById('preview');
+
+  if (selectedFile.type.startsWith('image/')) {
+
+    preview.src = URL.createObjectURL(selectedFile);
+    preview.style.display = 'block';
+
+  } else {
+
+    preview.style.display = 'none';
+
+  }
+}
+
+
+async function runOCR() {
+
+  if (!selectedFile) {
+    showMessage('Vui lòng tải lên giấy tờ.');
+    return;
+  }
+
+  const status = document.getElementById('ocrStatus');
+
+  const bar = document.getElementById('progressBar');
+
+  status.textContent = 'Đang khởi tạo OCR...';
+
+  bar.style.width = '0%';
+
+  try {
+
+    let imageSource;
+
+    if (selectedFile.type === 'application/pdf') {
+
+      const buffer = await selectedFile.arrayBuffer();
+
+      const pdf = await pdfjsLib.getDocument({
+        data: buffer
+      }).promise;
+
+      const page = await pdf.getPage(1);
+
+      const viewport = page.getViewport({scale: 2});
+
+      const canvas = document.createElement('canvas');
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: canvas.getContext('2d'),
+        viewport: viewport
+      }).promise;
+
+      imageSource = canvas;
+
+    } else {
+
+      imageSource = selectedFile;
+
+    }
+
+    currentOcrWorker = await Tesseract.createWorker(
+      'eng+vie',
+      1,
+      {
+        logger: message => {
+
+          if (message.status === 'recognizing text') {
+
+            const percent = Math.round(
+              (message.progress || 0) * 100
+            );
+
+            bar.style.width = percent + '%';
+
+            status.textContent =
+              'Đang nhận diện: ' + percent + '%';
+
+          } else {
+
+            status.textContent = message.status;
+
+          }
+        }
+      }
+    );
+
+    const result = await currentOcrWorker.recognize(imageSource);
+
+    const text = result.data.text || '';
+
+    document.getElementById('ocrText').value = text;
+
+    status.textContent =
+      'Đã nhận diện xong. Vui lòng kiểm tra và chỉnh sửa nội dung.';
+
+    bar.style.width = '100%';
+
+    if (currentOcrWorker) {
+      await currentOcrWorker.terminate();
+      currentOcrWorker = null;
+    }
+
+    suggestDocumentName(text);
+
+  } catch (error) {
+
+    status.textContent = 'Không thể nhận diện: ' + error.message;
+
+    showMessage(
+      'Lỗi OCR. Hãy thử ảnh rõ hơn hoặc nhập tên giấy tờ thủ công.'
+    );
+
+  }
+}
+
+
+function suggestDocumentName(text) {
+
+  const normalized = normalizeText(text);
+
+  const candidates = appData.documents.map(doc => {
+
+    const terms = normalizeText([
+      doc.TEN_VIET_NAM,
+      doc.TEN_NUOC_NGOAI,
+      doc.TU_KHOA
+    ].join(' ')).split(' ').filter(x => x.length > 2);
+
+    let score = 0;
+
+    terms.forEach(term => {
+      if (normalized.includes(term)) score++;
+    });
+
+    return {doc, score};
+
+  }).sort((a,b) => b.score - a.score);
+
+  if (candidates.length && candidates[0].score > 0) {
+
+    document.getElementById('recognizedName').value =
+      candidates[0].doc.TEN_VIET_NAM;
+
+  }
+
+}
+
+
+function findRecognizedDocument() {
+
+  const name =
+    document.getElementById('recognizedName').value ||
+    document.getElementById('ocrText').value;
+
+  const terms = normalizeText(name).split(' ')
+    .filter(x => x.length > 1);
+
+  const matches = appData.documents.map(doc => {
+
+    const content = normalizeText([
+      doc.TEN_VIET_NAM,
+      doc.TEN_NUOC_NGOAI,
+      doc.TU_KHOA
+    ].join(' '));
+
+    const score = terms.filter(t => content.includes(t)).length;
+
+    return {doc, score};
+
+  }).filter(x => x.score > 0)
+    .sort((a,b) => b.score - a.score)
+    .slice(0,10);
+
+  document.getElementById('recognitionResults').innerHTML =
+    matches.length
+      ? `
+        <div class="panel" style="margin-top:20px">
+          <h3>KẾT QUẢ NHẬN DIỆN TƯƠNG ĐỒNG</h3>
+          ${matches.map(x => `
+            <div style="padding:12px;border-bottom:1px solid #eee">
+              <strong>${escapeHTML(x.doc.TEN_VIET_NAM)}</strong>
+              <p class="small">
+                Quốc gia: ${escapeHTML(x.doc.QUOC_GIA)}
+              </p>
+              ${badgeGroup(x.doc.NHOM_CHUNG_THUC)}
+              ${badgeApostille(x.doc.PHAM_VI_APOSTILLE)}
+              <p>
+                <button class="btn btn-light"
+                  onclick="selectForComparison('${escapeHTML(x.doc.TEN_VIET_NAM)}','${escapeHTML(x.doc.QUOC_GIA)}')">
+                  Chọn để đối chiếu
+                </button>
+              </p>
+            </div>
+          `).join('')}
+        </div>
+      `
+      : '<p class="empty">Không tìm thấy giấy tờ tương đồng.</p>';
+}
+
+
+function selectForComparison(name,country) {
+
+  document.getElementById('checkName').value = name;
+
+  const select = document.getElementById('checkCountry');
+
+  const option = [...select.options].find(
+    x => normalizeText(x.value) === normalizeText(country)
+  );
+
+  if (option) select.value = option.value;
+
+  document.querySelectorAll('.nav button')[3].click();
+
+}
+
+
+/* =====================================
+   LƯU FILE DRIVE
+===================================== */
+
+async function saveUploadedFile() {
+
+  if (!selectedFile) {
+    showMessage('Chưa có file.');
+    return;
+  }
+
+  if (selectedFile.size > 8 * 1024 * 1024) {
+    showMessage('File vượt quá giới hạn tải lên.');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+
+    const base64 = e.target.result.split(',')[1];
+
+    google.script.run
+      .withSuccessHandler(res => {
+
+        uploadedFileUrl = res.url;
+
+        showMessage(
+          'Đã lưu file vào Google Drive: ' + res.name
+        );
+
+      })
+      .withFailureHandler(err => {
+        showMessage(err.message);
+      })
+      .uploadFile({
+        base64: base64,
+        name: selectedFile.name,
+        mimeType: selectedFile.type
+      });
+
+  };
+
+  reader.readAsDataURL(selectedFile);
+}
+
+
+/* =====================================
+   ĐỐI CHIẾU
+===================================== */
+
+function compareDocument() {
+
+  const name = document.getElementById('checkName').value.trim();
+
+  const country = document.getElementById('checkCountry').value;
+
+  if (!name || !country) {
+    showMessage('Vui lòng nhập tên giấy tờ và chọn quốc gia.');
+    return;
+  }
+
+  const input = {
+
+    documentName: name,
+
+    country: country,
+
+    apostille: document.getElementById('checkApostille').value,
+
+    apostilleVerified:
+      document.getElementById('checkApostilleVerified').value === 'YES',
+
+    originalValid:
+      document.getElementById('originalValid').checked,
+
+    readable:
+      document.getElementById('readable').checked,
+
+    noSuspicion:
+      document.getElementById('noSuspicion').checked,
+
+    conditionsMet:
+      document.getElementById('conditionsMet').checked,
+
+    fileUrl: uploadedFileUrl
+
+  };
+
+  const resultBox = document.getElementById('comparisonResult');
+
+  resultBox.style.display = 'block';
+
+  resultBox.className = 'result';
+
+  resultBox.innerHTML = '<div class="loading">Đang đối chiếu dữ liệu...</div>';
+
+  google.script.run
+    .withSuccessHandler(result => {
+      renderComparisonResult(result);
+    })
+    .withFailureHandler(error => {
+
+      resultBox.innerHTML =
+        '<p>' + escapeHTML(error.message) + '</p>';
+
+    })
+    .checkDocument(input);
+
+}
+
+
+function renderComparisonResult(r) {
+
+  const box = document.getElementById('comparisonResult');
+
+  box.style.display = 'block';
+
+  let color = 'result-orange';
+
+  if (r.verdict === 'DU_DIEU_KIEN_SO_BO') {
+    color = 'result-green';
+  }
+
+  if (r.verdict === 'KHONG_DU_DIEU_KIEN') {
+    color = 'result-red';
+  }
+
+  box.className = 'result ' + color;
+
+  const d = r.matchedDocument;
+
+  box.innerHTML = `
+
+    <h3>${escapeHTML(r.title)}</h3>
+
+    <p>
+      <strong>Giấy tờ đối chiếu:</strong>
+      ${escapeHTML(d ? d.TEN_VIET_NAM : 'Không tìm thấy')}
+    </p>
+
+    <p>
+      <strong>Quốc gia:</strong>
+      ${escapeHTML(
+        r.countryInfo ? r.countryInfo.QUOC_GIA : 'Chưa xác định'
+      )}
+    </p>
+
+    <p>
+      <strong>Tình trạng Apostille:</strong>
+      ${escapeHTML(r.apostilleStatus)}
+    </p>
+
+    <hr>
+
+    <strong>NHẬN XÉT VÀ LÝ DO</strong>
+
+    <ul>
+      ${(r.reason || []).map(x =>
+        '<li>' + escapeHTML(x) + '</li>'
+      ).join('')}
+    </ul>
+
+    <strong>ĐIỀU KIỆN / LƯU Ý</strong>
+
+    <ul>
+      ${(r.conditions || []).map(x =>
+        '<li>' + escapeHTML(x) + '</li>'
+      ).join('') || '<li>Không có thông tin bổ sung.</li>'}
+    </ul>
+
+    <strong>CĂN CỨ PHÁP LÝ</strong>
+
+    <ul>
+      ${(r.legalBasis || []).map(x =>
+        '<li>' + escapeHTML(x) + '</li>'
+      ).join('') || '<li>Chưa cập nhật căn cứ pháp lý.</li>'}
+    </ul>
+
+    <div class="notice">
+      KẾT QUẢ TRÊN LÀ KẾT QUẢ HỖ TRỢ ĐỐI CHIẾU DỮ LIỆU,
+      KHÔNG PHẢI QUYẾT ĐỊNH CHỨNG THỰC.
+      Cán bộ có thẩm quyền phải kiểm tra bản chính,
+      xác minh các điều kiện và áp dụng quy định pháp luật
+      trước khi thực hiện chứng thực.
+    </div>
+
+  `;
+
+  box.scrollIntoView({behavior:'smooth'});
+
+}
+
+
+function resetComparison() {
+
+  [
+    'checkName',
+    'checkCountry'
+  ].forEach(id => document.getElementById(id).value = '');
+
+  document.getElementById('checkApostille').value = 'KHONG';
+
+  document.getElementById('checkApostilleVerified').value = 'NO';
+
+  [
+    'originalValid',
+    'readable',
+    'noSuspicion',
+    'conditionsMet'
+  ].forEach(id => document.getElementById(id).checked = false);
+
+  document.getElementById('comparisonResult').style.display = 'none';
+
+}
+
+
+/* =====================================
+   KHỞI ĐỘNG
+===================================== */
+
+window.addEventListener('load', () => {
+
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  loadData();
+
+});
+
+</script>
+
+</body>
+</html>
