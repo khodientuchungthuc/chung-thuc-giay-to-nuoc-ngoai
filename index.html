@@ -651,6 +651,11 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
       </div>
 
       <div class="field">
+        <label>NGÀY HẾT HIỆU LỰC</label>
+        <input id="countryExpiryDate" placeholder="dd/MM/yyyy">
+      </div>
+
+      <div class="field">
         <label>NGUỒN THAM KHẢO</label>
         <input id="countrySource">
       </div>
@@ -681,6 +686,7 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
             <th>QUỐC GIA</th>
             <th>QUAN HỆ APOSTILLE</th>
             <th>NGÀY HIỆU LỰC</th>
+            <th>NGÀY HẾT HIỆU LỰC</th>
             <th>GHI CHÚ</th>
             <th>THAO TÁC</th>
           </tr>
@@ -705,6 +711,7 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
             <th>SỐ KÝ HIỆU</th>
             <th>ĐIỀU KHOẢN</th>
             <th>NGÀY HIỆU LỰC</th>
+            <th>NGÀY HẾT HIỆU LỰC</th>
             <th>NGUỒN</th>
           </tr>
         </thead>
@@ -720,6 +727,7 @@ th { background:#f4f8f7; color:#40514d; white-space:nowrap; }
         <div class="field"><label>SỐ, KÝ HIỆU</label><input id="legalNumber"></div>
         <div class="field full"><label>ĐIỀU KHOẢN / NỘI DUNG LIÊN QUAN</label><textarea id="legalClause"></textarea></div>
         <div class="field"><label>NGÀY HIỆU LỰC</label><input id="legalDate" placeholder="dd/MM/yyyy"></div>
+        <div class="field"><label>NGÀY HẾT HIỆU LỰC</label><input id="legalExpiryDate" placeholder="dd/MM/yyyy"></div>
         <div class="field"><label>ĐƯỜNG DẪN NGUỒN</label><input id="legalUrl" placeholder="https://..."></div>
         <div class="field full"><label>GHI CHÚ</label><textarea id="legalNote"></textarea></div>
       </div>
@@ -1104,11 +1112,12 @@ function renderCountries() {
           <td>${escapeHTML(c.QUOC_GIA)}</td>
           <td>${escapeHTML(c.QUAN_HE_APOSTILLE)}</td>
           <td>${escapeHTML(c.NGAY_HIEU_LUC)}</td>
+          <td>${escapeHTML(c.NGAY_HET_HIEU_LUC)}</td>
           <td>${escapeHTML(c.GHI_CHU)}</td>
           <td>${isAdmin ? `<button class="btn btn-light" onclick="editCountry('${escapeHTML(c.ID)}')">Sửa</button> <button class="btn btn-red" onclick="deactivateCountry('${escapeHTML(c.ID)}')">Ngừng</button>` : ''}</td>
         </tr>
       `).join('')
-      : '<tr><td colspan="5" class="empty">Chưa có dữ liệu.</td></tr>';
+      : '<tr><td colspan="6" class="empty">Chưa có dữ liệu.</td></tr>';
 }
 
 
@@ -1144,6 +1153,7 @@ function editCountry(id) {
   document.getElementById('countryName').value = c.QUOC_GIA || '';
   document.getElementById('countryRelation').value = c.QUAN_HE_APOSTILLE || 'CAN_XAC_MINH';
   document.getElementById('countryDate').value = c.NGAY_HIEU_LUC || '';
+  document.getElementById('countryExpiryDate').value = c.NGAY_HET_HIEU_LUC || '';
   document.getElementById('countrySource').value = c.NGUON_THAM_KHAO || '';
   document.getElementById('countryNote').value = c.GHI_CHU || '';
 
@@ -1158,6 +1168,7 @@ function resetCountryForm() {
     'countryEditId',
     'countryName',
     'countryDate',
+    'countryExpiryDate',
     'countrySource',
     'countryNote'
   ].forEach(id => document.getElementById(id).value = '');
@@ -1168,7 +1179,7 @@ function resetCountryForm() {
 
 async function saveCountry() {
   if (!isAdmin) return showMessage('Bạn không có quyền cập nhật dữ liệu.');
-  const data = { id: document.getElementById('countryEditId').value, name: document.getElementById('countryName').value.trim(), relation: document.getElementById('countryRelation').value, effectiveDate: document.getElementById('countryDate').value, source: document.getElementById('countrySource').value, note: document.getElementById('countryNote').value };
+  const data = { id: document.getElementById('countryEditId').value, name: document.getElementById('countryName').value.trim(), relation: document.getElementById('countryRelation').value, effectiveDate: document.getElementById('countryDate').value, expiryDate: document.getElementById('countryExpiryDate').value, source: document.getElementById('countrySource').value, note: document.getElementById('countryNote').value };
   if (!data.name) return showMessage('Vui lòng nhập tên quốc gia.');
   try { const result = await api('/api/admin/countries', { method: 'POST', body: JSON.stringify(data) }); showMessage(result.message); resetCountryForm(); await loadData(); }
   catch (e) { showMessage(e.message); }
@@ -1188,6 +1199,7 @@ function renderLegal() {
         <td>${escapeHTML(x.SO_KY_HIEU)}</td>
         <td>${escapeHTML(x.DIEU_KHOAN)}</td>
         <td>${escapeHTML(x.NGAY_HIEU_LUC)}</td>
+        <td>${escapeHTML(x.NGAY_HET_HIEU_LUC)}</td>
         <td>
           ${x.DUONG_DAN ? `<a href="${escapeHTML(x.DUONG_DAN)}" target="_blank" rel="noopener">Xem văn bản</a>` : ''}
           ${isAdmin ? `<button class="btn btn-light" onclick="editLegal('${escapeHTML(x.ID)}')">Sửa</button>` : ''}
@@ -1272,7 +1284,7 @@ async function deactivateCountry(id) {
   try { const r = await api('/api/admin/countries?id=' + encodeURIComponent(id), { method: 'DELETE' }); showMessage(r.message); await loadData(); }
   catch (e) { showMessage(e.message); }
 }
-function resetLegalForm() { ['legalEditId','legalName','legalNumber','legalClause','legalDate','legalUrl','legalNote'].forEach(id => document.getElementById(id).value = ''); }
+function resetLegalForm() { ['legalEditId','legalName','legalNumber','legalClause','legalDate','legalExpiryDate','legalUrl','legalNote'].forEach(id => document.getElementById(id).value = ''); }
 function editLegal(id) {
   if (!isAdmin) return;
   const x = appData.legal.find(v => v.ID === id); if (!x) return;
@@ -1281,13 +1293,14 @@ function editLegal(id) {
   document.getElementById('legalNumber').value = x.SO_KY_HIEU || '';
   document.getElementById('legalClause').value = x.DIEU_KHOAN || '';
   document.getElementById('legalDate').value = x.NGAY_HIEU_LUC || '';
+  document.getElementById('legalExpiryDate').value = x.NGAY_HET_HIEU_LUC || '';
   document.getElementById('legalUrl').value = x.DUONG_DAN || '';
   document.getElementById('legalNote').value = x.GHI_CHU || '';
   document.getElementById('legalAdminEditor').scrollIntoView({behavior:'smooth'});
 }
 async function saveLegal() {
   if (!isAdmin) return showMessage('Chỉ Admin được cập nhật căn cứ pháp lý.');
-  const data = { id: document.getElementById('legalEditId').value, name: document.getElementById('legalName').value.trim(), number: document.getElementById('legalNumber').value, clause: document.getElementById('legalClause').value, effectiveDate: document.getElementById('legalDate').value, url: document.getElementById('legalUrl').value, note: document.getElementById('legalNote').value };
+  const data = { id: document.getElementById('legalEditId').value, name: document.getElementById('legalName').value.trim(), number: document.getElementById('legalNumber').value, clause: document.getElementById('legalClause').value, effectiveDate: document.getElementById('legalDate').value, expiryDate: document.getElementById('legalExpiryDate').value, url: document.getElementById('legalUrl').value, note: document.getElementById('legalNote').value };
   if (!data.name) return showMessage('Vui lòng nhập tên văn bản pháp lý.');
   try { const r = await api('/api/admin/legal', { method:'POST', body:JSON.stringify(data) }); showMessage(r.message); resetLegalForm(); await loadData(); }
   catch(e) { showMessage(e.message); }
