@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/35778835/README.md)
 # Hệ thống tra cứu văn bản nước ngoài – GitHub + Vercel + Google Sheets
 
 ## Cấu hình Admin theo yêu cầu hiện tại
@@ -51,17 +52,24 @@ Hàng đầu tiên phải có đúng các tên cột và đúng thứ tự dư�
 
 **QUOC_GIA**
 
-`ID | QUOC_GIA | QUAN_HE_APOSTILLE | NGAY_HIEU_LUC | GHI_CHU | NGUON_THAM_KHAO | TRANG_THAI`
+`ID | QUOC_GIA | QUAN_HE_APOSTILLE | NGAY_HIEU_LUC | NGAY_HET_HIEU_LUC | GHI_CHU | NGUON_THAM_KHAO | TRANG_THAI`
 
 **CAN_CU_PHAP_LY**
 
-`ID | TEN_VAN_BAN | SO_KY_HIEU | DIEU_KHOAN | NGAY_HIEU_LUC | DUONG_DAN | GHI_CHU`
+`ID | TEN_VAN_BAN | SO_KY_HIEU | DIEU_KHOAN | NGAY_HIEU_LUC | NGAY_HET_HIEU_LUC | DUONG_DAN | GHI_CHU`
 
 **LICH_SU_TRA_CUU**
 
 `THOI_GIAN | NGUOI_TRA_CUU | TEN_GIAY_TO | QUOC_GIA | CO_APOSTILLE | KET_QUA | LY_DO | FILE_DINH_KEM`
 
 Nếu chưa có trang tính, tạo trang tính và nhập hàng tiêu đề theo đúng cấu trúc trên. Không xóa các dòng dữ liệu hiện có. Trước khi chuyển hệ thống, nên sao lưu toàn bộ Google Sheets.
+
+
+**Lưu ý khi bổ sung cột ngày hết hiệu lực vào Google Sheets hiện có**
+
+Nếu hai trang tính `QUOC_GIA` và `CAN_CU_PHAP_LY` đã có dữ liệu từ trước, cần chèn thêm một cột mới ngay sau cột `NGAY_HIEU_LUC` ở từng trang tính; đặt tên tiêu đề chính xác là `NGAY_HET_HIEU_LUC`. Không ghi đè hoặc xóa các cột/dòng dữ liệu cũ. Đối với bản ghi chưa có ngày hết hiệu lực, để trống ô tương ứng. Sau khi cập nhật tiêu đề và triển khai mã nguồn mới, các trường ngày hết hiệu lực sẽ được đọc, hiển thị, thêm mới và chỉnh sửa cùng bản ghi.
+
+Ngày nhập theo định dạng `dd/MM/yyyy` (ví dụ `31/12/2028`). Trường ngày hết hiệu lực là thông tin do Admin cập nhật; việc bổ sung trường này không tự động thay đổi kết luận đối chiếu hiện hành. Cán bộ cần kiểm tra tình trạng hiệu lực và căn cứ nguồn trước khi sử dụng.
 
 ### 2.2. Tạo tài khoản dịch vụ Google
 
@@ -182,8 +190,8 @@ Khi cập nhật mã nguồn về sau: commit/push lên nhánh GitHub đã kết
 3. Chọn **Quản lý dữ liệu**.
 4. Cập nhật một trong các nhóm dữ liệu:
    - **Danh mục văn bản:** tên tiếng Việt, tên nước ngoài, từ khóa, quốc gia, cơ quan cấp, nhóm chứng thực, phạm vi Apostille, yêu cầu hợp pháp hóa, điều kiện, trường hợp không chứng thực, căn cứ pháp lý và ghi chú.
-   - **Quốc gia và Apostille:** tên quốc gia, quan hệ áp dụng, ngày hiệu lực, nguồn tham khảo và ghi chú.
-   - **Căn cứ pháp lý:** tên văn bản, số ký hiệu, điều khoản, ngày hiệu lực, đường dẫn nguồn và ghi chú.
+   - **Quốc gia và Apostille:** tên quốc gia, quan hệ áp dụng, ngày hiệu lực, ngày hết hiệu lực, nguồn tham khảo và ghi chú.
+   - **Căn cứ pháp lý:** tên văn bản, số ký hiệu, điều khoản, ngày hiệu lực, ngày hết hiệu lực, đường dẫn nguồn và ghi chú.
 5. Nhấn nút **Lưu** tương ứng. Hệ thống ghi dữ liệu vào Google Sheets và tải lại dữ liệu mới.
 6. Đăng xuất Admin sau khi hoàn tất.
 
