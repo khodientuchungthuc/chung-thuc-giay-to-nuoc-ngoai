@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/36490490/README.md)
 [README.md](https://github.com/user-attachments/files/35778835/README.md)
 # Hệ thống tra cứu văn bản nước ngoài – GitHub + Vercel + Google Sheets
 
@@ -87,7 +88,33 @@ Mở URL Google Sheets có dạng:
 
 `https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit`
 
-Sao chép phần `SPREADSHEET_ID` ở giữa `/d/` và `/edit`.
+Sao chép phần `SPREADSHEET_ID` ở giữa `/d/` và `/edit`. Với bảng tính hiện tại do người quản trị cung cấp, ID là `1XraLyjrgpg93RNwRe9nnk-4KCqeuYVB-0K_qJjHoo68`. Mã nguồn đã đặt ID này làm giá trị mặc định; vẫn nên khai báo cùng giá trị trong Vercel Environment Variables để dễ quản lý và thay đổi sau này.
+
+### 2.4. Tổ chức Google Drive làm kho tài liệu nguồn
+
+Tạo một thư mục gốc trong Google Drive, ví dụ `CSDL_GIAY_TO_NUOC_NGOAI`. Chia sẻ thư mục này cho email `client_email` của Service Account với quyền **Người chỉnh sửa**. Sao chép ID của thư mục từ URL và khai báo tại `DRIVE_FOLDER_ID` trên Vercel.
+
+Có thể tạo các thư mục con để cán bộ dễ quản lý thủ công:
+
+```text
+CSDL_GIAY_TO_NUOC_NGOAI/
+├── 01_VAN_BAN_PHAP_LUAT_VIET_NAM/
+├── 02_CONG_UOC_HCCH_APOSTILLE/
+├── 03_TAI_LIEU_CO_QUAN_NGOAI_GIAO/
+├── 04_MAU_GIAY_TO_THEO_QUOC_GIA/
+├── 05_TAI_LIEU_XAC_MINH_CO_QUAN_CAP/
+└── 06_HO_SO_THAM_KHAO_NOI_BO/
+```
+
+Lưu ý: API tải tệp hiện tại đưa tệp vào **thư mục gốc** được khai báo tại `DRIVE_FOLDER_ID`; các thư mục con ở trên là cách phân loại thủ công, chưa có cơ chế tự chọn thư mục con theo loại tài liệu. Mỗi tệp tải lên qua website được ghi metadata vào tab `05_TAI_LIEU_NGUON` với trạng thái `CHO_RASOAT`. Cán bộ phải kiểm tra, bổ sung nguồn chính thức, ngày hiệu lực và liên kết với quốc gia/văn bản/căn cứ pháp lý trước khi đổi trạng thái thành `Đã phê duyệt`.
+
+**Nguồn tài liệu nên lưu:**
+- Văn bản quy phạm pháp luật Việt Nam: bản công bố từ Cơ sở dữ liệu quốc gia về văn bản pháp luật, Công báo điện tử hoặc cơ quan nhà nước có thẩm quyền.
+- Công ước Apostille: văn bản Công ước, bảng tình trạng thành viên, ngày có hiệu lực, phản đối/tuyên bố và thông tin cơ quan có thẩm quyền từ HCCH.
+- Tài liệu quốc gia nước ngoài: mẫu giấy tờ, hướng dẫn xác minh và thông tin cơ quan cấp từ website chính thức của cơ quan nhà nước/cơ quan đại diện.
+- Tài liệu nghiệp vụ: chỉ lưu tài liệu được phép sử dụng, có nguồn gốc và ngày cập nhật rõ ràng.
+
+Không dùng bản scan không rõ nguồn, trang tổng hợp thương mại hoặc tài liệu do người dùng tải lên làm căn cứ pháp lý duy nhất. Bản lưu Drive là tài liệu tham khảo; cần lưu cả URL nguồn chính thức và thông tin hiệu lực trong Google Sheets. Không tải lên hồ sơ có dữ liệu cá nhân/bí mật công tác nếu chưa được cơ quan cho phép.
 
 ## 3. Tạo thông tin Admin
 
@@ -119,7 +146,7 @@ Vào **Vercel → Project → Settings → Environment Variables**, thêm các b
 
 | Tên biến | Giá trị |
 |---|---|
-| `SPREADSHEET_ID` | ID Google Sheets ở mục 2.3 |
+| `SPREADSHEET_ID` | `1XraLyjrgpg93RNwRe9nnk-4KCqeuYVB-0K_qJjHoo68` |
 | `GOOGLE_SERVICE_ACCOUNT_JSON_BASE64` | Toàn bộ JSON Service Account đã mã hóa Base64 thành một dòng |
 | `ADMIN_USERNAME` | Tên đăng nhập Admin do đơn vị tự đặt |
 | `ADMIN_PASSWORD_HASH` | Chuỗi bcrypt tạo ở mục 3 |
@@ -207,7 +234,7 @@ Admin có thể cập nhật trực tiếp các trang tính nếu cần nhập h
 - `YEU_CAU_HOP_PHAP_HOA`: `CAN_XAC_MINH`, `CAN_HOP_PHAP_HOA`, `APOSTILLE`, `MIEN`.
 - `QUAN_HE_APOSTILLE`: `AP_DUNG`, `KHONG_AP_DUNG`, `CHUA_AP_DUNG`, `CAN_XAC_MINH`.
 
-Để căn cứ pháp lý trong trang tính `CAN_CU_PHAP_LY` xuất hiện trong kết quả đối chiếu, trường `CAN_CU_PHAP_LY` của bản ghi giấy tờ cần chứa đúng tên văn bản hoặc số ký hiệu tương ứng. Nếu không tìm thấy bản ghi tương ứng, hệ thống hiển thị nội dung trực tiếp trong trường `CAN_CU_PHAP_LY` của giấy tờ.
+Để căn cứ pháp lý trong trang tính `04_CAN_CU_PHAP_LY` xuất hiện trong kết quả đối chiếu, trường `CAN_CU_PHAP_LY` của bản ghi giấy tờ cần chứa đúng tên văn bản hoặc số ký hiệu tương ứng. Nếu không tìm thấy bản ghi tương ứng, hệ thống hiển thị nội dung trực tiếp trong trường `CAN_CU_PHAP_LY` của giấy tờ.
 
 Mỗi bản ghi văn bản/quốc gia cần có `ID` duy nhất. Khi nhập trực tiếp, có thể dùng UUID làm ID. Không dùng dấu cách thừa hoặc tự đặt giá trị trạng thái khác các mã quy ước trên. Khi thay đổi trực tiếp trên Sheets, website sẽ nhận dữ liệu mới ở lần tải lại trang hoặc lần gọi API kế tiếp; không cần redeploy.
 
@@ -245,7 +272,7 @@ Muốn thay logo, thay nội dung hai tệp SVG bằng logo được đơn vị 
 |---|---|
 | API báo thiếu `SPREADSHEET_ID` | Kiểm tra biến môi trường Vercel và Redeploy. |
 | `The caller does not have permission` | Chia sẻ Google Sheets cho `client_email` của Service Account với quyền Editor. |
-| Không tìm thấy trang tính | Kiểm tra đúng tên bốn tab và hàng tiêu đề. |
+| Không tìm thấy trang tính | Kiểm tra đúng tên các tab theo workbook, đặc biệt `01_QUOC_GIA`, `02_DANH_MUC_VAN_BAN`, `03_DIEU_KIEN_CHUNG_THUC`, `04_CAN_CU_PHAP_LY`, `05_TAI_LIEU_NGUON`, `06_MIEN_HOP_PHAP_HOA` và hàng tiêu đề. |
 | Đăng nhập Admin luôn thất bại | Kiểm tra `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`; tạo lại hash nếu cần. |
 | Đăng nhập được nhưng bị báo hết phiên | Kiểm tra `JWT_SECRET`, đồng hồ hệ thống và cookie; Redeploy sau khi đổi biến. |
 | Lưu Drive thất bại | Bật Google Drive API, đặt `DRIVE_FOLDER_ID` và chia sẻ thư mục cho Service Account. |
