@@ -1,5 +1,5 @@
 const { requireAdmin } = require('../../lib/auth');
-const { TAB, writeRecord, softDelete } = require('../../lib/sheets');
+const { TAB, writeRecord, updateCell, softDelete } = require('../../lib/sheets');
 const { randomUUID } = require('crypto');
 module.exports = async (req, res) => {
   if (!requireAdmin(req, res)) return;
@@ -10,6 +10,8 @@ module.exports = async (req, res) => {
       const id = d.id || randomUUID();
       const row = [id,d.name,d.foreignName || '',d.keywords || '',d.country || '',d.authority || '',d.group || 'CAN_XAC_MINH',d.apostilleScope || 'CAN_XAC_MINH',d.legalization || 'CAN_XAC_MINH',d.conditions || '',d.rejectConditions || '',d.legalBasis || '',d.notes || '',d.status || 'ACTIVE',new Date().toISOString()];
       await writeRecord(TAB.DOCUMENTS, id, row);
+      // Lưu qua màn hình Admin là hành động phê duyệt bản ghi danh mục.
+      await updateCell(TAB.DOCUMENTS, id, 'TRANG_THAI_PHE_DUYET', 'Đã phê duyệt');
       return res.status(200).json({ success: true, message: 'Đã lưu danh mục văn bản.' });
     }
     if (req.method === 'DELETE') {
