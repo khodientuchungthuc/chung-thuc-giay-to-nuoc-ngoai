@@ -2,7 +2,7 @@
   "name": "tra-cuu-van-ban-nuoc-ngoai",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=20.x" },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "googleapis": "^144.0.0",
